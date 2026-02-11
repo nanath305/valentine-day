@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Orbit in Progress</title>
+
+<script src="https://cdn.jsdelivr.net/npm/tsparticles@2/tsparticles.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+
+html,body{
+  font-family:'Segoe UI',sans-serif;
+  background:black;
+  color:white;
+  scroll-behavior:smooth;
+  cursor:none;
+  overflow-x:hidden;
+}
+
+.cursor{
+  position:fixed;
+  width:15px;
+  height:15px;
+  background:white;
+  border-radius:50%;
+  pointer-events:none;
+  transform:translate(-50%,-50%);
+  mix-blend-mode:difference;
+  z-index:9999;
+}
+
+section{
+  height:100vh;
+  padding:40px;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  text-align:center;
+  opacity:0;
+  transition:opacity 1s ease;
+}
+
+section.active{opacity:1;}
+
+h1,h2{margin-bottom:20px;}
+
+p{
+  max-width:600px;
+  line-height:1.6;
+  margin-bottom:20px;
+}
+
+button{
+  padding:12px 28px;
+  border-radius:30px;
+  border:none;
+  font-size:16px;
+  cursor:pointer;
+  margin:10px;
+  transition:0.3s;
+}
+
+button:hover{transform:scale(1.1);}
+
+/* Backgrounds */
+#layer1{background:radial-gradient(circle,#0f2027,#203a43,#000);}
+
+#layer2{
+  background:linear-gradient(120deg,#1a2a6c,#b21f1f,#fdbb2d);
+  background-size:300% 300%;
+  animation:aurora 10s ease infinite;
+}
+
+#layer3{background:#0d1b2a;}
+
+#layer4{background:linear-gradient(to top,#141e30,#243b55);}
+
+#layer5{background:radial-gradient(circle,#1c1c2b,#000);}
+
+#layer6{
+  background:radial-gradient(circle at top,#2b1055,#000);
+}
+
+@keyframes aurora{
+  0%{background-position:0% 50%;}
+  50%{background-position:100% 50%;}
+  100%{background-position:0% 50%;}
+}
+
+.hidden{display:none;}
+</style>
+</head>
+
+<body>
+
+<div class="cursor"></div>
+<div id="tsparticles"></div>
+
+<audio id="bgMusic" loop>
+  <source src="SATURN.mp3" type="audio/mpeg">
+</audio>
+
+<!-- LAYER 1 -->
+<section id="layer1" class="active">
+  <h1>Hi Azriel.</h1>
+  <p>I built something small for you.</p>
+  <button onclick="startExperience()">Start</button>
+</section>
+
+<!-- LAYER 2 -->
+<section id="layer2">
+  <h2>The First Orbit</h2>
+  <p>
+    Somewhere between random topics and unexpected laughs,
+    you became my favorite notification.
+  </p>
+  <button onclick="goTo('layer3')">Continue</button>
+</section>
+
+<!-- LAYER 3 -->
+<section id="layer3">
+  <h2>What makes talking to you addictive?</h2>
+  <button onclick="wrong()">Your smart chaos</button>
+  <button onclick="wrong()">Your random humor</button>
+  <button onclick="right()">All of the above</button>
+  <p id="answer"></p>
+</section>
+
+<!-- LAYER 4 -->
+<section id="layer4" class="hidden">
+  <h2>Funny thing is…</h2>
+  <p>
+    We’ve never actually been in the same room.
+    And I think that’s a bug worth fixing.
+  </p>
+  <button onclick="meetAnswer()">Let’s meet sometime 🌙</button>
+  <button onclick="timeAnswer()">I need time to think ✨</button>
+</section>
+
+<!-- LAYER 5 -->
+<section id="layer5" class="hidden">
+  <h2 id="decisionTitle"></h2>
+  <p id="decisionText"></p>
+</section>
+
+<!-- LAYER 6 (VALENTINE) -->
+<section id="layer6" class="hidden">
+  <h2 id="valTitle"></h2>
+  <p id="valText"></p>
+  <p id="signature" style="font-size:14px;opacity:0.7;margin-top:20px;"></p>
+</section>
+
+<script>
+
+// Cursor
+const cursor=document.querySelector('.cursor');
+document.addEventListener('mousemove',e=>{
+  cursor.style.left=e.clientX+'px';
+  cursor.style.top=e.clientY+'px';
+});
+
+// Particles
+tsParticles.load("tsparticles",{
+  particles:{
+    number:{value:80},
+    color:{value:"#ffffff"},
+    size:{value:1.5},
+    move:{enable:true,speed:0.4},
+    opacity:{value:0.5}
+  }
+});
+
+// Start with music
+function startExperience(){
+  document.getElementById("bgMusic").play();
+  goTo("layer2");
+}
+
+// Navigation
+function goTo(id){
+  document.querySelectorAll('section').forEach(s=>s.classList.remove('active'));
+  const target=document.getElementById(id);
+  target.classList.remove("hidden");
+  target.classList.add('active');
+  target.scrollIntoView({behavior:"smooth"});
+}
+
+// Quiz
+function wrong(){
+  document.getElementById("answer").innerText=
+  "Close. But you underestimated yourself.";
+}
+
+function right(){
+  document.getElementById("answer").innerText=
+  "Correct. You're dangerously easy to enjoy talking to.";
+  setTimeout(()=>{
+    document.getElementById("layer4").classList.remove("hidden");
+    goTo("layer4");
+  },2000);
+}
+
+// Decision
+function meetAnswer(){
+  goTo("layer5");
+  document.getElementById("decisionTitle").innerText="Deal.";
+  document.getElementById("decisionText").innerText=
+  "I’ll consider this our first official orbit shift.";
+
+  setTimeout(showValentineLayer,2000);
+}
+
+function timeAnswer(){
+  goTo("layer5");
+  document.getElementById("decisionTitle").innerText="That’s okay.";
+  document.getElementById("decisionText").innerText=
+  "Good things take time… even Saturn takes 29 years to orbit.";
+
+  setTimeout(showValentineLayer,2500);
+}
+
+// Show Valentine Layer
+function showValentineLayer(){
+  document.getElementById("layer6").classList.remove("hidden");
+  goTo("layer6");
+  showValentineText();
+}
+
+// Typing Animation
+function showValentineText(){
+
+  const title="Happy Valentine’s Day, Mas Azriel.";
+  const text="If Saturn allows new orbits… maybe I can be yours this year? 🌙";
+
+
+  let i=0,j=0,k=0;
+
+  const t1=setInterval(()=>{
+    document.getElementById("valTitle").innerHTML+=title.charAt(i);
+    i++;
+    if(i>=title.length){
+      clearInterval(t1);
+
+      const t2=setInterval(()=>{
+        document.getElementById("valText").innerHTML+=text.charAt(j);
+        j++;
+        if(j>=text.length){
+          clearInterval(t2);
+
+          const t3=setInterval(()=>{
+            document.getElementById("signature").innerHTML+=sign.charAt(k);
+            k++;
+            if(k>=sign.length) clearInterval(t3);
+          },30);
+
+        }
+      },35);
+    }
+  },60);
+
+  confetti({
+    particleCount:120,
+    spread:80,
+    origin:{y:0.6}
+  });
+}
+
+</script>
+
+</body>
+</html>
